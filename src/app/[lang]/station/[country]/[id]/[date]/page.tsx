@@ -50,7 +50,6 @@ export default async function StationPage({ params }: PageProps) {
   const schedule = await getStationSchedule(country as any, id, date);
   const info = await getStationInfo(country as any, id);
   const lineColors = lineColoursData as Record<string, Record<string, string>>;
-  let lineBgColor = '#404040';
 
   const { prev, currentFormatted, next } = getAdjacentDates(date, lang);
 
@@ -106,12 +105,12 @@ export default async function StationPage({ params }: PageProps) {
             {schedule.map((train, idx) => {
               const isArrivalLate = checkIsLate(train.arrival, train.actual_arrival);
               const isDepartureLate = checkIsLate(train.departure, train.actual_departure);
+              const trainFeed = train.feed_id || country;
 
-              if (train.line_no && lineColors[country] && lineColors[country][train.line_no]) {
-                lineBgColor = `#${lineColors[country][train.line_no]}`;
-              } else {
-                lineBgColor = '#404040';
-              }
+              const colorHex =
+                train.line_no &&
+                (lineColors[trainFeed]?.[train.line_no] ?? lineColors[country]?.[train.line_no]);
+              const lineBgColor = colorHex ? `#${colorHex}` : '#404040';
 
               const redTextClass = 'text-red-600 dark:text-red-400'; 
               const blueTextClass = 'text-blue-600 dark:text-blue-400';
@@ -171,10 +170,10 @@ export default async function StationPage({ params }: PageProps) {
 
                   <td className="p-3">
                     <Link 
-                      href={`/${lang}/train/${country}/${train.departure_date}/${train.train_number}`} 
+                      href={`/${lang}/train/${trainFeed}/${train.departure_date}/${train.train_number}`} 
                       className={`${blueTextClass} font-bold hover:underline`}
                     >
-                      {train.headcode ? train.headcode : train.train_type + ' ' + train.train_number}
+                      {train.headcode ? train.headcode : `${train.train_type} ${train.train_number}`}
                     </Link>
                   </td>
                   <td className="p-3">
@@ -191,7 +190,7 @@ export default async function StationPage({ params }: PageProps) {
                     {train.platform || '-'}
                   </td>
                 </tr>
-              )
+              );
             })}
           </tbody>
         </table>

@@ -21,6 +21,7 @@ export interface Station {
 }
 
 export interface StationTrain {
+  feed_id: CountryCode;
   departure_date: string;
   train_number: number;
   headcode: string | null;
@@ -46,6 +47,7 @@ export interface StationTrain {
 }
 
 export interface Train {
+  feed_id: CountryCode;
   departure_date: string;
   train_number: number;
   headcode: string | null;
@@ -60,6 +62,7 @@ export interface Train {
 }
 
 export interface TrainStop {
+  feed_id: CountryCode;
   station: string;
   name: string;
   arrival: string | null;
@@ -79,6 +82,7 @@ export interface TrainStop {
 }
 
 export interface TrainComposition {
+  feed_id: CountryCode;
   begin_station_short_code: string;
   end_station_short_code: string;
   departure_date: string;
