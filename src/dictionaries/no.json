@@ -19,7 +19,9 @@
     "departure": "Avgang",
     "track": "Spor",
     "time": "Tid",
-    "actual": "Sanntid"
+    "actual": "Sanntid",
+    "prevDate": "Dagen før",
+    "nextDate": "Påfølgende dag"
   },
   "train": {
     "details": "Tog {type} {number}",

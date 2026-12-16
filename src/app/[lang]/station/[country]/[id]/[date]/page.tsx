@@ -13,9 +13,10 @@ interface PageProps {
   }>;
 }
 
-// Helper to calculate previous and next dates in YYYY-MM-DD format safely
-function getAdjacentDates(dateStr: string) {
-  const currentDate = new Date(dateStr);
+// Helper to calculate previous, next, and localized current date
+function getAdjacentDates(dateStr: string, lang: string) {
+  // Append 'T00:00:00' to prevent timezone shifts when parsing YYYY-MM-DD
+  const currentDate = new Date(`${dateStr}T00:00:00`);
   
   const prevDate = new Date(currentDate);
   prevDate.setDate(currentDate.getDate() - 1);
@@ -23,17 +24,22 @@ function getAdjacentDates(dateStr: string) {
   const nextDate = new Date(currentDate);
   nextDate.setDate(currentDate.getDate() + 1);
 
-  const formatDate = (d: Date) => d.toISOString().split('T')[0];
+  const formatDateString = (d: Date) => {
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
 
   return {
-    prev: formatDate(prevDate),
-    currentFormatted: currentDate.toLocaleDateString(undefined, {
-      weekday: 'short',
+    prev: formatDateString(prevDate),
+    currentFormatted: currentDate.toLocaleDateString(lang, {
+      weekday: 'long',
       year: 'numeric',
-      month: 'short',
+      month: 'long',
       day: 'numeric',
     }),
-    next: formatDate(nextDate),
+    next: formatDateString(nextDate),
   };
 }
 
@@ -46,7 +52,7 @@ export default async function StationPage({ params }: PageProps) {
   const lineColors = lineColoursData as Record<string, Record<string, string>>;
   let lineBgColor = '#404040';
 
-  const { prev, currentFormatted, next } = getAdjacentDates(date);
+  const { prev, currentFormatted, next } = getAdjacentDates(date, lang);
 
   return (
     <div className="container mx-auto p-4 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
@@ -58,23 +64,25 @@ export default async function StationPage({ params }: PageProps) {
       <div className="flex items-center justify-between mb-6 bg-gray-50 dark:bg-gray-800/50 p-3 rounded-lg border border-gray-100 dark:border-gray-800">
         <Link
           href={`/${lang}/station/${country}/${id}/${prev}`}
-          className="flex items-center gap-1 px-4 py-2 text-sm font-medium rounded-md bg-white hover:bg-gray-100 border border-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 dark:border-gray-700 shadow-sm transition-colors text-slate-700 dark:text-slate-200"
+          className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-md bg-white hover:bg-gray-100 border border-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 dark:border-gray-700 shadow-sm transition-colors text-slate-700 dark:text-slate-200"
+          title={prev}
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
           </svg>
-          {dict.station?.prevDate || 'Previous Date'} ({prev})
+          {dict.station.prevDate}
         </Link>
 
-        <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">
-          {currentFormatted} ({date})
+        <span className="text-sm md:text-base font-semibold text-slate-700 dark:text-slate-200">
+          {currentFormatted}
         </span>
 
         <Link
           href={`/${lang}/station/${country}/${id}/${next}`}
-          className="flex items-center gap-1 px-4 py-2 text-sm font-medium rounded-md bg-white hover:bg-gray-100 border border-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 dark:border-gray-700 shadow-sm transition-colors text-slate-700 dark:text-slate-200"
+          className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-md bg-white hover:bg-gray-100 border border-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 dark:border-gray-700 shadow-sm transition-colors text-slate-700 dark:text-slate-200"
+          title={next}
         >
-          {dict.station?.nextDate || 'Next Date'} ({next})
+          {dict.station.nextDate}
           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
           </svg>

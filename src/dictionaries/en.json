@@ -19,7 +19,9 @@
     "departure": "Departure",
     "track": "Track",
     "time": "Time",
-    "actual": "Actual"
+    "actual": "Actual",
+    "prevDate": "Previous day",
+    "nextDate": "Next day"
   },
   "train": {
     "details": "Train {type} {number}",

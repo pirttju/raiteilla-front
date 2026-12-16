@@ -19,7 +19,9 @@
     "departure": "Lähtö",
     "track": "Raide",
     "time": "Aika",
-    "actual": "Todellinen"
+    "actual": "Todellinen",
+    "prevDate": "Edellinen päivä",
+    "nextDate": "Seuraava päivä"
   },
   "train": {
     "details": "Juna {type} {number}",

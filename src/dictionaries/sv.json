@@ -19,7 +19,9 @@
     "departure": "Avgång",
     "track": "Spår",
     "time": "Tid",
-    "actual": "Realtid"
+    "actual": "Realtid",
+    "prevDate": "Föregående dag",
+    "nextDate": "Följande dag"
   },
   "train": {
     "details": "Tåg {type} {number}",
