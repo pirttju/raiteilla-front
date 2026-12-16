@@ -13,6 +13,30 @@ interface PageProps {
   }>;
 }
 
+// Helper to calculate previous and next dates in YYYY-MM-DD format safely
+function getAdjacentDates(dateStr: string) {
+  const currentDate = new Date(dateStr);
+  
+  const prevDate = new Date(currentDate);
+  prevDate.setDate(currentDate.getDate() - 1);
+  
+  const nextDate = new Date(currentDate);
+  nextDate.setDate(currentDate.getDate() + 1);
+
+  const formatDate = (d: Date) => d.toISOString().split('T')[0];
+
+  return {
+    prev: formatDate(prevDate),
+    currentFormatted: currentDate.toLocaleDateString(undefined, {
+      weekday: 'short',
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    }),
+    next: formatDate(nextDate),
+  };
+}
+
 export default async function StationPage({ params }: PageProps) {
   const { lang, country, id, date } = await params;
 
@@ -22,10 +46,41 @@ export default async function StationPage({ params }: PageProps) {
   const lineColors = lineColoursData as Record<string, Record<string, string>>;
   let lineBgColor = '#404040';
 
+  const { prev, currentFormatted, next } = getAdjacentDates(date);
+
   return (
     <div className="container mx-auto p-4 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
-      <h1 className="text-3xl font-bold mb-6">{info?.name} ({info?.commercial_code || id})</h1>
       
+      {/* Header and Station Info */}
+      <h1 className="text-3xl font-bold mb-4">{info?.name} ({info?.commercial_code || id})</h1>
+      
+      {/* Date Navigation Bar */}
+      <div className="flex items-center justify-between mb-6 bg-gray-50 dark:bg-gray-800/50 p-3 rounded-lg border border-gray-100 dark:border-gray-800">
+        <Link
+          href={`/${lang}/station/${country}/${id}/${prev}`}
+          className="flex items-center gap-1 px-4 py-2 text-sm font-medium rounded-md bg-white hover:bg-gray-100 border border-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 dark:border-gray-700 shadow-sm transition-colors text-slate-700 dark:text-slate-200"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+          </svg>
+          {dict.station?.prevDate || 'Previous Date'} ({prev})
+        </Link>
+
+        <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">
+          {currentFormatted} ({date})
+        </span>
+
+        <Link
+          href={`/${lang}/station/${country}/${id}/${next}`}
+          className="flex items-center gap-1 px-4 py-2 text-sm font-medium rounded-md bg-white hover:bg-gray-100 border border-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 dark:border-gray-700 shadow-sm transition-colors text-slate-700 dark:text-slate-200"
+        >
+          {dict.station?.nextDate || 'Next Date'} ({next})
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+          </svg>
+        </Link>
+      </div>
+
       <div className="overflow-x-auto bg-white rounded shadow dark:bg-gray-800 dark:shadow-none">
         <table className="w-full text-left text-sm">
           <thead className="bg-gray-100 border-b dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
@@ -50,7 +105,6 @@ export default async function StationPage({ params }: PageProps) {
                 lineBgColor = '#404040';
               }
 
-              // Standardized color classes for reuse and readability
               const redTextClass = 'text-red-600 dark:text-red-400'; 
               const blueTextClass = 'text-blue-600 dark:text-blue-400';
 
