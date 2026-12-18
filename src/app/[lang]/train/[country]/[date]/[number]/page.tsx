@@ -1,6 +1,7 @@
 import { getTrainDetails, getTrainComposition } from '@/lib/api';
 import { getDictionary } from '@/lib/dictionary';
 import { formatStationTime, checkIsLate } from '@/lib/utils';
+import { resolveVehicleImage } from '@/lib/vehicles';
 import Image from 'next/image';
 import lineColoursData from '@/lib/line_colours.json';
 
@@ -88,7 +89,16 @@ export default async function TrainPage({ params }: PageProps) {
 
           <div>
             {compositions.map((comp, idx) => {
-              const groups = comp.groups; 
+              const groups = comp.groups;
+
+              const compHasHeaderBadge = groups.some((group) =>
+                group.vehicles.some((v) => {
+                  const salesNumInt = parseInt(v.sales_number || '0', 10);
+                  const isNoEntryRange = Boolean(v.sales_number && salesNumInt >= 990 && salesNumInt <= 999);
+                  const isClosed = (v as any).sales_state === "closed";
+                  return Boolean(v.sales_number) || isNoEntryRange || isClosed;
+                })
+              );
 
               return (
                 <div key={idx} className="relative">
@@ -135,70 +145,56 @@ export default async function TrainPage({ params }: PageProps) {
                             className="flex flex-col items-center mx-1 first:ml-0 shrink-0"
                           >
                             {/* VEHICLES ROW */}
-                            <div className="flex items-start">
+                            <div className="flex items-end">
                               {orderedVehicles.map((v, vIdx) => {
+                                const vehicle_class = v.vehicle_number;
+                                const normalizedClass = (vehicle_class || '').trim().toLowerCase();
+
+                                const pixelArt = resolveVehicleImage(country, vehicle_class, vIdx);
+
                                 const isLocoType = v.vehicle_type === 'locomotive';
-                                const isEdo = v.vehicle_number === 'Edo';
-                                const isDm12 = v.vehicle_number === 'Dm12';
+                                const isEdo = normalizedClass === 'edo';
+                                const isDm12 = normalizedClass === 'dm12';
                                 
                                 let iconSrc = '/wagon.svg';
 
-                                if (isDm12) {
-                                  iconSrc = '/wagon_round.svg';
-                                } else if (hasLocomotive) {
-                                  if (isLocoType) {
-                                    iconSrc = '/locomotive.svg';
-                                  } else if (isEdo) {
-                                    if (vIdx === 0) iconSrc = '/wagon_front.svg'; 
-                                    else if (vIdx === orderedVehicles.length - 1) iconSrc = '/wagon_rear.svg'; 
-                                  }
-                                } else {
-                                  if (orderedVehicles.length === 1) {
+                                if (!pixelArt) {
+                                  if (isDm12) {
                                     iconSrc = '/wagon_round.svg';
-                                  } else if (vIdx === 0) {
-                                    iconSrc = '/wagon_front.svg';
-                                  } else if (vIdx === orderedVehicles.length - 1) {
-                                    iconSrc = '/wagon_rear.svg';
+                                  } else if (hasLocomotive) {
+                                    if (isLocoType) {
+                                      iconSrc = '/locomotive.svg';
+                                    } else if (isEdo) {
+                                      if (vIdx === 0) iconSrc = '/wagon_front.svg'; 
+                                      else if (vIdx === orderedVehicles.length - 1) iconSrc = '/wagon_rear.svg'; 
+                                    }
+                                  } else {
+                                    if (orderedVehicles.length === 1) {
+                                      iconSrc = '/wagon_round.svg';
+                                    } else if (vIdx === 0) {
+                                      iconSrc = '/wagon_front.svg';
+                                    } else if (vIdx === orderedVehicles.length - 1) {
+                                      iconSrc = '/wagon_rear.svg';
+                                    }
                                   }
                                 }
 
                                 const salesNumInt = parseInt(v.sales_number || '0', 10);
-                                const isNoEntryRange = v.sales_number && salesNumInt >= 990 && salesNumInt <= 999;
+                                const isNoEntryRange = Boolean(v.sales_number && salesNumInt >= 990 && salesNumInt <= 999);
                                 const isClosed = (v as any).sales_state === "closed"; 
                                 const showNoEntry = isNoEntryRange || isClosed;
-                                const showOverlay = v.sales_number || showNoEntry;
+                                const showOverlay = Boolean(v.sales_number) || showNoEntry;
 
                                 return (
                                   <div 
                                     key={`${gIdx}-${vIdx}`} 
-                                    className="flex flex-col items-center mx-0 shrink-0 group z-0 hover:z-10 transition-transform hover:scale-105"
+                                    className="flex flex-col items-center mx-0 shrink-0 group z-0 hover:z-10 transition-transform origin-bottom hover:scale-105"
                                   >
-                                    <div 
-                                      className="relative"
-                                      style={{ position: 'relative', width: '64px', height: '32px' }}
-                                    >
-                                      <Image 
-                                        src={iconSrc} 
-                                        alt={v.vehicle_type} 
-                                        width={64}
-                                        height={32}
-                                        priority
-                                        // The dark:invert works with SVGs that are black line art
-                                        className="object-contain z-10 dark:invert" 
-                                        style={{ width: '64px', height: '32px', objectFit: 'contain' }}
-                                      />
-
-                                      {/* Overlay */}
-                                      {showOverlay && (
-                                        <div 
-                                          className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none"
-                                          style={{ 
-                                            position: 'absolute', 
-                                            top: 0, left: 0, width: '100%', height: '100%',
-                                            display: 'flex', alignItems: 'center', justifyContent: 'center'
-                                          }}
-                                        >
-                                          {showNoEntry ? (
+                                    {/* Sales Number / Closed Icon (above graphics) */}
+                                    {compHasHeaderBadge && (
+                                      <div className="h-5 mb-1 flex items-center justify-center">
+                                        {showOverlay && (
+                                          showNoEntry ? (
                                             <div className="bg-white/90 rounded-full p-0.5 shadow-sm flex items-center justify-center">
                                               <svg 
                                                 xmlns="http://www.w3.org/2000/svg" 
@@ -217,13 +213,61 @@ export default async function TrainPage({ params }: PageProps) {
                                             >
                                               {v.sales_number}
                                             </span>
-                                          )}
+                                          )
+                                        )}
+                                      </div>
+                                    )}
+
+                                    {/* Vehicle Graphic (bottom aligned so wheels touch the bottom of the frame) */}
+                                    <div className="min-h-[32px] flex items-end justify-center">
+                                      {pixelArt ? (
+                                        // eslint-disable-next-line @next/next/no-img-element
+                                        <img
+                                          src={pixelArt.src}
+                                          srcSet={pixelArt.srcSet}
+                                          alt={vehicle_class || v.vehicle_type}
+                                          width={
+                                            pixelArt.displayWidth !== undefined
+                                              ? Math.round(pixelArt.displayWidth)
+                                              : undefined
+                                          }
+                                          height={
+                                            pixelArt.displayHeight !== undefined
+                                              ? Math.round(pixelArt.displayHeight)
+                                              : undefined
+                                          }
+                                          className="block max-w-none shrink-0 z-10"
+                                          style={{
+                                            imageRendering: 'pixelated',
+                                            ...(pixelArt.displayWidth !== undefined
+                                              ? { width: `${pixelArt.displayWidth}px` }
+                                              : {}),
+                                            ...(pixelArt.displayHeight !== undefined
+                                              ? { height: `${pixelArt.displayHeight}px` }
+                                              : {}),
+                                          }}
+                                        />
+                                      ) : (
+                                        <div
+                                          className="relative flex items-end justify-center"
+                                          style={{ width: '64px', height: '32px' }}
+                                        >
+                                          <Image 
+                                            src={iconSrc} 
+                                            alt={v.vehicle_type} 
+                                            width={64}
+                                            height={32}
+                                            priority
+                                            // The dark:invert works with SVGs that are black line art
+                                            className="object-contain object-bottom z-10 dark:invert" 
+                                            style={{ width: '64px', height: '32px', objectFit: 'contain', objectPosition: 'bottom' }}
+                                          />
                                         </div>
                                       )}
                                     </div>
 
-                                    <span className="text-xs text-gray-600 mt-1 leading-none dark:text-gray-400">
-                                      {v.vehicle_number}
+                                    <span className="text-xs text-gray-600 mt-1 leading-none whitespace-nowrap dark:text-gray-400">
+                                      {vehicle_class}
                                     </span>
                                   </div>
                                 );
