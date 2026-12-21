@@ -14,7 +14,7 @@ export const AVAILABLE_VEHICLES: Record<string, Record<string, string[]>> = {
     eds: ['eds_1.png', 'eds_2.png', 'eds_4.png'],
     edfs: ['edfs_1.png', 'edfs_2.png', 'edfs_4.png'],
     edm: ['edm_1.png', 'edm_2.png', 'edm_4.png'],
-    edo: ['edo_a_1.png', 'edo_a_2.png', 'edo_a_4.png', 'edo_b_4.png'],
+    edo: ['edo_a_1.png', 'edo_a_2.png', 'edo_a_4.png', 'edo_b_1.png', 'edo_b_2.png', 'edo_b_4.png'],
     erd: ['erd_1.png', 'erd_2.png', 'erd_4.png'],
     gd: ['gd_1.png', 'gd_2.png', 'gd_4.png'],
     gfot: ['gfot_1.png', 'gfot_2.png', 'gfot_4.png'],
