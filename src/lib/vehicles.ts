@@ -5,6 +5,7 @@ import path from 'path';
 // Supports resolutions via suffix (_1, _2, _4) and directional sides (_a_, _b_).
 export const AVAILABLE_VEHICLES: Record<string, Record<string, string[]>> = {
   fi: {
+    ced: ['ced_1.png', 'ced_2.png', 'ced_4.png'],
     cemt: ['cemt_1.png', 'cemt_2.png', 'cemt_4.png'],
     de: ['de_1.png', 'de_2.png', 'de_4.png'],
     dm7: ['dm7_1.png', 'dm7_2.png', 'dm7_4.png'],
